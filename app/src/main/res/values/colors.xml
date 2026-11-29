@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet        : Watchlist - Application mobile de gestion des films et séries
+Fichier       : colors.xml
+Description   : Palette de couleurs de l'application et des statuts
+Responsable(s):
+- NASSIF Asmaa
+- BARAOUZE Khadija
+-->
+<resources>
+    <color name="primary_color">#1E293B</color>
+    <color name="primary_dark">#0F172A</color>
+    <color name="accent_color">#E11D48</color>
+    <color name="bg_light">#F8FAFC</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="border_color">#CBD5E1</color>
+
+    <color name="status_to_watch">#2563EB</color>
+    <color name="status_watching">#D97706</color>
+    <color name="status_completed">#16A34A</color>
+</resources>

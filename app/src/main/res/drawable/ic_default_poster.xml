@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet        : Watchlist - Application mobile de gestion des films et séries
+Fichier       : ic_default_poster.xml
+Description   : Affiche vectorielle par défaut pour les médias
+Responsable(s):
+- NASSIF Asmaa
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="128dp"
+    android:viewportWidth="96"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="@color/primary_color"
+        android:pathData="M0,0h96v128h-96z" />
+    <path
+        android:fillColor="@color/accent_color"
+        android:pathData="M38,48l24,16 -24,16z" />
+</vector>

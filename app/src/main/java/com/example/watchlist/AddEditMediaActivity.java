@@ -1,0 +1,159 @@
+package com.example.watchlist;
+
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.RatingBar;
+import android.widget.Spinner;
+import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import java.util.Calendar;
+import java.util.Locale;
+
+/*
+- Projet        : Watchlist - Application mobile de gestion des films et séries
+- Fichier       : AddEditMediaActivity.java
+- Description   : Formulaire d'ajout ou d'édition avec DatePickerDialog et TimePickerDialog
+- Responsable(s):
+- - NASSIF Asmaa
+- - TEGHLAOUI Sara
+ */
+public class AddEditMediaActivity extends AppCompatActivity {
+
+    private String mode = "ADD";
+    private int mediaId = -1;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_add_edit_media);
+
+        Toolbar toolbar = findViewById(R.id.toolbarForm);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        EditText etTitle = findViewById(R.id.etFormTitle);
+        RadioGroup rgType = findViewById(R.id.rgType);
+        RadioButton rbMovie = findViewById(R.id.rbMovie);
+        RadioButton rbSeries = findViewById(R.id.rbSeries);
+        Spinner spGenre = findViewById(R.id.spGenre);
+        Spinner spStatus = findViewById(R.id.spStatus);
+        RatingBar rbRating = findViewById(R.id.rbFormRating);
+        Button btnPickDate = findViewById(R.id.btnPickDate);
+        TextView tvDate = findViewById(R.id.tvSelectedDate);
+        Button btnPickTime = findViewById(R.id.btnPickTime);
+        TextView tvTime = findViewById(R.id.tvSelectedTime);
+        CheckBox cbFav = findViewById(R.id.cbFavorite);
+        EditText etSynopsis = findViewById(R.id.etSynopsis);
+        Button btnSave = findViewById(R.id.btnSave);
+        Button btnCancel = findViewById(R.id.btnCancel);
+
+        String[] genres = {"Action", "Drame", "Sci-Fi", "Comédie", "Fantastique", "Thriller"};
+        String[] statuses = {getString(R.string.status_to_watch),
+                getString(R.string.status_watching), getString(R.string.status_completed)};
+
+        spGenre.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, genres));
+        spStatus.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, statuses));
+
+        Intent incoming = getIntent();
+        if (incoming.getStringExtra("mode") != null) {
+            mode = incoming.getStringExtra("mode");
+        }
+
+        if ("EDIT".equals(mode)) {
+            setTitle(getString(R.string.title_edit_media));
+            mediaId = incoming.getIntExtra("id", -1);
+            etTitle.setText(incoming.getStringExtra("title"));
+
+            String type = incoming.getStringExtra("type");
+            if (getString(R.string.type_series).equals(type)) {
+                rbSeries.setChecked(true);
+            } else {
+                rbMovie.setChecked(true);
+            }
+
+            setSpinnerValue(spGenre, genres, incoming.getStringExtra("genre"));
+            setSpinnerValue(spStatus, statuses, incoming.getStringExtra("status"));
+            rbRating.setRating(incoming.getFloatExtra("rating", 4.0f));
+
+            String d = incoming.getStringExtra("releaseDate");
+            if (d != null && !d.isEmpty()) tvDate.setText(d);
+
+            String t = incoming.getStringExtra("reminderTime");
+            if (t != null && !t.isEmpty()) tvTime.setText(t);
+
+            cbFav.setChecked(incoming.getBooleanExtra("favorite", false));
+            etSynopsis.setText(incoming.getStringExtra("synopsis"));
+        } else {
+            setTitle(getString(R.string.title_add_media));
+        }
+
+        btnPickDate.setOnClickListener(v -> {
+            Calendar cal = Calendar.getInstance();
+            new DatePickerDialog(this, (view, year, month, dayOfMonth) ->
+                    tvDate.setText(String.format(Locale.getDefault(), "%04d-%02d-%02d", year, month + 1, dayOfMonth)),
+                    cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+        });
+
+        btnPickTime.setOnClickListener(v -> {
+            Calendar cal = Calendar.getInstance();
+            new TimePickerDialog(this, (view, hourOfDay, minute) ->
+                    tvTime.setText(String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minute)),
+                    cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show();
+        });
+
+        btnCancel.setOnClickListener(v -> finish());
+
+        btnSave.setOnClickListener(v -> {
+            String title = etTitle.getText().toString().trim();
+            if (title.isEmpty()) {
+                new AlertDialog.Builder(this)
+                        .setTitle(getString(R.string.app_name))
+                        .setMessage(getString(R.string.err_title_required))
+                        .setPositiveButton("OK", null)
+                        .show();
+                return;
+            }
+
+            String selectedType = rgType.getCheckedRadioButtonId() == R.id.rbSeries
+                    ? getString(R.string.type_series) : getString(R.string.type_movie);
+
+            Intent result = new Intent();
+            result.putExtra("mode", mode);
+            result.putExtra("id", mediaId);
+            result.putExtra("title", title);
+            result.putExtra("type", selectedType);
+            result.putExtra("genre", (String) spGenre.getSelectedItem());
+            result.putExtra("status", (String) spStatus.getSelectedItem());
+            result.putExtra("rating", rbRating.getRating());
+            result.putExtra("releaseDate", tvDate.getText().toString());
+            result.putExtra("reminderTime", tvTime.getText().toString());
+            result.putExtra("favorite", cbFav.isChecked());
+            result.putExtra("synopsis", etSynopsis.getText().toString().trim());
+            setResult(RESULT_OK, result);
+            finish();
+        });
+    }
+
+    private void setSpinnerValue(Spinner spinner, String[] values, String target) {
+        if (target == null) return;
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(target)) {
+                spinner.setSelection(i);
+                break;
+            }
+        }
+    }
+}

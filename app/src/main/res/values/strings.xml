@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet        : Watchlist - Application mobile de gestion des films et séries
+Fichier       : strings.xml
+Description   : Centralisation des textes, titres et messages de l'application
+Responsable(s):
+- NASSIF Asmaa
+- BARAOUZE Khadija
+-->
+<resources>
+    <string name="app_name">Watchlist</string>
+    <string name="slogan">Suivez vos films et séries préférés</string>
+    <string name="title_login">Connexion</string>
+    <string name="title_register">Inscription</string>
+    <string name="title_main">Ma Watchlist</string>
+    <string name="title_add_media">Ajouter un média</string>
+    <string name="title_edit_media">Modifier le média</string>
+    <string name="title_details">Détails</string>
+    <string name="title_stats">Statistiques</string>
+    <string name="title_profile">Profil et paramètres</string>
+
+    <string name="hint_username">Identifiant ou nom d\'utilisateur</string>
+    <string name="hint_email">Adresse e-mail</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="hint_confirm_password">Confirmer le mot de passe</string>
+    <string name="hint_title">Titre du film ou de la série</string>
+    <string name="hint_synopsis">Synopsis / Résumé</string>
+    <string name="hint_search">Rechercher par titre...</string>
+
+    <string name="btn_login">Se connecter</string>
+    <string name="btn_register">S\'inscrire</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="btn_cancel">Annuler</string>
+    <string name="btn_options">Options</string>
+    <string name="btn_logout">Se déconnecter</string>
+    <string name="btn_pick_date">Date de sortie</string>
+    <string name="btn_pick_time">Heure du rappel</string>
+
+    <string name="remember_me">Se souvenir de moi</string>
+    <string name="create_account">Créer un compte</string>
+    <string name="already_account">Déjà un compte ? Se connecter</string>
+    <string name="accept_terms">J\'accepte les conditions d\'utilisation</string>
+    <string name="is_favorite">Marquer comme favori</string>
+    <string name="dark_theme">Thème sombre (aperçu)</string>
+    <string name="empty_list">Aucun film ou série trouvé</string>
+
+    <string name="label_status">Statut :</string>
+    <string name="stat_total_movies">Total Films</string>
+    <string name="stat_total_series">Total Séries</string>
+    <string name="stat_to_watch">À voir</string>
+    <string name="stat_watching">En cours</string>
+    <string name="stat_completed">Terminés</string>
+    <string name="stat_avg_rating">Note moyenne</string>
+
+
+    <string name="filter_all">Tous</string>
+    <string name="default_username">Utilisateur</string>
+    <string name="email_domain_suffix">\@watchlist.app</string>
+    <string name="action_ok">OK</string>
+    <string name="action_yes">Oui</string>
+    <string name="action_no">Non</string>
+
+    <string name="genre_action">Action</string>
+    <string name="genre_drama">Drame</string>
+    <string name="genre_scifi">Sci-Fi</string>
+    <string name="genre_comedy">Comédie</string>
+    <string name="genre_fantasy">Fantastique</string>
+    <string name="genre_thriller">Thriller</string>
+
+    <string name="type_movie">Film</string>
+    <string name="type_series">Série</string>
+    <string name="status_to_watch">À voir</string>
+    <string name="status_watching">En cours</string>
+    <string name="status_completed">Terminé</string>
+
+    <string name="menu_add">Ajouter</string>
+    <string name="menu_stats">Statistiques</string>
+    <string name="menu_profile">Profil</string>
+    <string name="menu_sort_title">Trier par titre</string>
+    <string name="menu_sort_rating">Trier par note</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_delete">Supprimer</string>
+
+    <string name="label_release_date">Sortie</string>
+    <string name="label_reminder_time">Rappel</string>
+    <string name="confirm_delete_media">Confirmer la suppression de « %1$s » ?</string>
+    <string name="confirm_logout">Voulez-vous vraiment vous déconnecter ?</string>
+
+    <string name="err_empty_fields">Veuillez remplir tous les champs obligatoires</string>
+    <string name="err_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="err_invalid_credentials">Identifiant ou mot de passe incorrect</string>
+    <string name="err_title_required">Le titre est obligatoire</string>
+    <string name="msg_logout_success">Déconnexion réussie</string>
+    <string name="msg_deleted">Élément supprimé</string>
+    <string name="msg_saved">Enregistrement effectué</string>
+</resources>
