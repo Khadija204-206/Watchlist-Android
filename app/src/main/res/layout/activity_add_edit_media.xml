@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <!--
 Projet        : Watchlist - Application mobile de gestion des films et séries
 Fichier       : activity_add_edit_media.xml
@@ -6,180 +5,34 @@ Description   : Formulaire d'ajout ou de modification d'un film ou série
 Responsable(s):
 - NASSIF Asmaa
 - TEGHLAOUI Sara
--->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbarForm"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/primary_color"
-        app:titleTextColor="@android:color/white" />
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <EditText
-                android:id="@+id/etFormTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_rounded_box"
-                android:hint="@string/hint_title"
-                android:inputType="text"
-                android:padding="12dp" />
-
-            <Button
-                android:id="@+id/btnAutofillApi"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="@color/primary_color"
-                android:text="@string/btn_autofill_api"
-                android:textColor="@android:color/white"
-                android:textSize="13sp" />
-
-            <RadioGroup
-                android:id="@+id/rgType"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/rbMovie"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:checked="true"
-                    android:text="@string/type_movie" />
-
-                <RadioButton
-                    android:id="@+id/rbSeries"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/type_series" />
+ -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <androidx.appcompat.widget.Toolbar android:id="@+id/toolbarForm" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:background="@color/primary_color" app:titleTextColor="@android:color/white"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <EditText android:id="@+id/etFormTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_rounded_box" android:hint="@string/hint_title" android:inputType="text" android:padding="12dp"/>
+            <Button android:id="@+id/btnAutofillApi" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="8dp" android:backgroundTint="@color/primary_color" android:text="@string/btn_autofill_api" android:textColor="@android:color/white" android:textSize="13sp"/>
+            <RadioGroup android:id="@+id/rgType" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
+                <RadioButton android:id="@+id/rbMovie" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:checked="true" android:text="@string/type_movie"/>
+                <RadioButton android:id="@+id/rbSeries" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/type_series"/>
             </RadioGroup>
-
-            <Spinner
-                android:id="@+id/spGenre"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_rounded_box" />
-
-            <Spinner
-                android:id="@+id/spStatus"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_rounded_box" />
-
-            <RatingBar
-                android:id="@+id/rbFormRating"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:numStars="5"
-                android:rating="4.0"
-                android:stepSize="0.5" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnPickDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_pick_date" />
-
-                <TextView
-                    android:id="@+id/tvSelectedDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="2026-01-01" />
+            <Spinner android:id="@+id/spGenre" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="10dp" android:background="@drawable/bg_rounded_box"/>
+            <Spinner android:id="@+id/spStatus" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="10dp" android:background="@drawable/bg_rounded_box"/>
+            <RatingBar android:id="@+id/rbFormRating" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:numStars="5" android:rating="4.0" android:stepSize="0.5"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <Button android:id="@+id/btnPickDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/btn_pick_date"/>
+                <TextView android:id="@+id/tvSelectedDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="2026-01-01"/>
             </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnPickTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_pick_time" />
-
-                <TextView
-                    android:id="@+id/tvSelectedTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="20:00" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <Button android:id="@+id/btnPickTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/btn_pick_time"/>
+                <TextView android:id="@+id/tvSelectedTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="20:00"/>
             </LinearLayout>
-
-            <CheckBox
-                android:id="@+id/cbFavorite"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/is_favorite" />
-
-            <EditText
-                android:id="@+id/etSynopsis"
-                android:layout_width="match_parent"
-                android:layout_height="100dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_rounded_box"
-                android:gravity="top|start"
-                android:hint="@string/hint_synopsis"
-                android:inputType="textMultiLine"
-                android:padding="12dp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnCancel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/text_secondary"
-                    android:text="@string/btn_cancel"
-                    android:textColor="@android:color/white" />
-
-                <Button
-                    android:id="@+id/btnSave"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/accent_color"
-                    android:text="@string/btn_save"
-                    android:textColor="@android:color/white" />
+            <CheckBox android:id="@+id/cbFavorite" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/is_favorite"/>
+            <EditText android:id="@+id/etSynopsis" android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="8dp" android:background="@drawable/bg_rounded_box" android:gravity="top|start" android:hint="@string/hint_synopsis" android:inputType="textMultiLine" android:padding="12dp"/>
+            <EditText android:id="@+id/etVideoUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_rounded_box" android:hint="@string/hint_video_url" android:inputType="textUri" android:padding="12dp"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
+                <Button android:id="@+id/btnCancel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:layout_weight="1" android:backgroundTint="@color/text_secondary" android:text="@string/btn_cancel" android:textColor="@android:color/white"/>
+                <Button android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:backgroundTint="@color/accent_color" android:text="@string/btn_save" android:textColor="@android:color/white"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

@@ -54,7 +54,7 @@ public class VideoPlayerActivity extends AppCompatActivity {
 
         videoView.setOnErrorListener((mp, what, extra) -> {
             pbLoading.setVisibility(View.GONE);
-            Toast.makeText(this, "Impossible de lire la bande-annonce", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.err_video_playback), Toast.LENGTH_SHORT).show();
             return true;
         });
     }

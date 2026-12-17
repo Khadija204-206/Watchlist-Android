@@ -61,6 +61,7 @@ public class AddEditMediaActivity extends AppCompatActivity {
         TextView tvTime = findViewById(R.id.tvSelectedTime);
         CheckBox cbFav = findViewById(R.id.cbFavorite);
         EditText etSynopsis = findViewById(R.id.etSynopsis);
+        EditText etVideoUrl = findViewById(R.id.etVideoUrl);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnCancel = findViewById(R.id.btnCancel);
 
@@ -106,7 +107,10 @@ public class AddEditMediaActivity extends AppCompatActivity {
             String pUrl = incoming.getStringExtra("posterUrl");
             if (pUrl != null) posterUrl = pUrl;
             String vUrl = incoming.getStringExtra("videoUrl");
-            if (vUrl != null) videoUrl = vUrl;
+            if (vUrl != null) {
+                videoUrl = vUrl;
+                etVideoUrl.setText(vUrl);
+            }
         } else {
             setTitle(getString(R.string.title_add_media));
         }
@@ -134,6 +138,10 @@ public class AddEditMediaActivity extends AppCompatActivity {
                     }
                     posterUrl = match.getPosterUrl();
                     videoUrl = match.getVideoUrl();
+                    // On ne remplace pas un lien saisi manuellement (ex: film complet)
+                    if (etVideoUrl.getText().toString().trim().isEmpty()) {
+                        etVideoUrl.setText(videoUrl);
+                    }
                     Toast.makeText(AddEditMediaActivity.this, R.string.msg_api_autofilled, Toast.LENGTH_SHORT).show();
                 }
 
@@ -178,6 +186,16 @@ public class AddEditMediaActivity extends AppCompatActivity {
                         .show();
                 return;
             }
+
+            String typedVideoUrl = etVideoUrl.getText().toString().trim();
+            if (!typedVideoUrl.isEmpty()
+                    && !typedVideoUrl.startsWith("http://")
+                    && !typedVideoUrl.startsWith("https://")) {
+                etVideoUrl.setError(getString(R.string.err_invalid_video_url));
+                etVideoUrl.requestFocus();
+                return;
+            }
+            videoUrl = typedVideoUrl;
 
             String selectedType = rgType.getCheckedRadioButtonId() == R.id.rbSeries
                     ? getString(R.string.type_series) : getString(R.string.type_movie);

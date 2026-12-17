@@ -162,6 +162,8 @@ public class MainActivity extends AppCompatActivity {
         adapter = new MediaAdapter(this, displayedMedia);
         lvMedia.setAdapter(adapter);
 
+        fetchMissingTrailers();
+
         setupSpinners();
 
         etSearch.addTextChangedListener(new TextWatcher() {
@@ -192,6 +194,45 @@ public class MainActivity extends AppCompatActivity {
 
         btnDiscoverApi.setOnClickListener(v -> openDiscoverApi());
         fabAdd.setOnClickListener(v -> openAddMedia());
+    }
+
+    /**
+     * Pour chaque film sans vidéo, cherche la vraie bande-annonce (iTunes) et la sauvegarde.
+     * Les séries n'ont pas de source de bande-annonce : elles restent sans vidéo.
+     */
+    private void fetchMissingTrailers() {
+        MovieApiService trailerService = new MovieApiService(this);
+        String movieLabel = getString(R.string.type_movie);
+        for (Media m : new ArrayList<>(allMedia)) {
+            boolean noVideo = m.getVideoUrl() == null || m.getVideoUrl().trim().isEmpty();
+            if (!noVideo || !movieLabel.equals(m.getType())) continue;
+
+            trailerService.searchMedia(m.getTitle(), MovieApiService.FILTER_MOVIE,
+                    new MovieApiService.ApiListCallback() {
+                        @Override
+                        public void onSuccess(List<Media> results) {
+                            for (Media r : results) {
+                                boolean sameTitle = r.getTitle() != null
+                                        && r.getTitle().equalsIgnoreCase(m.getTitle());
+                                boolean hasVideo = r.getVideoUrl() != null
+                                        && !r.getVideoUrl().isEmpty();
+                                if (sameTitle && hasVideo) {
+                                    String poster = (m.getPosterUrl() == null || m.getPosterUrl().isEmpty())
+                                            ? r.getPosterUrl() : m.getPosterUrl();
+                                    dbHelper.updateMediaLinks(m.getId(), poster, r.getVideoUrl());
+                                    m.setVideoUrl(r.getVideoUrl());
+                                    m.setPosterUrl(poster);
+                                    return;
+                                }
+                            }
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            Log.w(TAG, "Trailer lookup failed: " + message);
+                        }
+                    });
+        }
     }
 
     private void loadMediaFromDatabase() {
