@@ -39,6 +39,16 @@ Responsable(s):
                 android:inputType="text"
                 android:padding="12dp" />
 
+            <Button
+                android:id="@+id/btnAutofillApi"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/primary_color"
+                android:text="@string/btn_autofill_api"
+                android:textColor="@android:color/white"
+                android:textSize="13sp" />
+
             <RadioGroup
                 android:id="@+id/rgType"
                 android:layout_width="match_parent"

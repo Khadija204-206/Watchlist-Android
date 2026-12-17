@@ -95,10 +95,20 @@ Responsable(s):
                 android:textColor="@color/text_primary" />
 
             <Button
-                android:id="@+id/btnDetailOptions"
+                android:id="@+id/btnWatchTrailer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:backgroundTint="@color/accent_color"
+                android:text="@string/btn_watch_trailer"
+                android:textColor="@android:color/white"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnDetailOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:backgroundTint="@color/primary_color"
                 android:text="@string/btn_options"
                 android:textColor="@android:color/white" />

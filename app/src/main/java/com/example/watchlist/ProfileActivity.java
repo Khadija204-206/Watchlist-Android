@@ -38,13 +38,15 @@ public class ProfileActivity extends AppCompatActivity {
             username = "Utilisateur";
         }
 
+        DatabaseHelper dbHelper = new DatabaseHelper(this);
+
         TextView tvUsername = findViewById(R.id.tvProfileUsername);
         TextView tvEmail = findViewById(R.id.tvProfileEmail);
         Switch swDark = findViewById(R.id.swDarkTheme);
         Button btnLogout = findViewById(R.id.btnLogout);
 
         tvUsername.setText(username);
-        tvEmail.setText(username.toLowerCase().replace(" ", ".") + "@watchlist.app");
+        tvEmail.setText(dbHelper.getUserEmail(username));
 
         swDark.setChecked(AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES);
         swDark.setOnCheckedChangeListener((buttonView, isChecked) ->

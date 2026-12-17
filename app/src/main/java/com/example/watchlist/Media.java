@@ -19,10 +19,19 @@ public class Media {
     private String reminderTime;
     private boolean favorite;
     private String synopsis;
+    private String posterUrl;
+    private String videoUrl;
 
     public Media(int id, String title, String type, String genre, String status,
                  float rating, String releaseDate, String reminderTime,
                  boolean favorite, String synopsis) {
+        this(id, title, type, genre, status, rating, releaseDate, reminderTime,
+                favorite, synopsis, "", "");
+    }
+
+    public Media(int id, String title, String type, String genre, String status,
+                 float rating, String releaseDate, String reminderTime,
+                 boolean favorite, String synopsis, String posterUrl, String videoUrl) {
         this.id = id;
         this.title = title;
         this.type = type;
@@ -33,6 +42,8 @@ public class Media {
         this.reminderTime = reminderTime;
         this.favorite = favorite;
         this.synopsis = synopsis;
+        this.posterUrl = posterUrl != null ? posterUrl : "";
+        this.videoUrl = videoUrl != null ? videoUrl : "";
     }
 
     public int getId() { return id; }
@@ -64,4 +75,10 @@ public class Media {
 
     public String getSynopsis() { return synopsis; }
     public void setSynopsis(String synopsis) { this.synopsis = synopsis; }
+
+    public String getPosterUrl() { return posterUrl; }
+    public void setPosterUrl(String posterUrl) { this.posterUrl = posterUrl != null ? posterUrl : ""; }
+
+    public String getVideoUrl() { return videoUrl; }
+    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl != null ? videoUrl : ""; }
 }

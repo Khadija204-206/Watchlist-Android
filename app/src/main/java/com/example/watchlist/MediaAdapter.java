@@ -42,7 +42,7 @@ public class MediaAdapter extends ArrayAdapter<Media> {
         RatingBar rbRating = convertView.findViewById(R.id.rbItemRating);
 
         if (item != null) {
-            ivPoster.setImageResource(R.drawable.ic_default_poster);
+            ImageLoader.loadInto(ivPoster, item.getPosterUrl(), R.drawable.ic_default_poster);
             String favStar = item.isFavorite() ? " ★" : "";
             tvTitle.setText(item.getTitle() + favStar);
             tvMeta.setText(item.getType() + " • " + item.getGenre() + " • " + item.getReleaseDate());

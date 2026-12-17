@@ -2,14 +2,17 @@ package com.example.watchlist;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.RatingBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
@@ -19,7 +22,7 @@ import androidx.appcompat.widget.Toolbar;
 /*
  * Projet        : Watchlist - Application mobile de gestion des films et séries
  * Fichier       : MediaDetailsActivity.java
- * Description   : Affichage des détails, PopupMenu et confirmation de suppression
+ * Description   : Affichage des détails, affiche poster, bande-annonce, PopupMenu et suppression
  * Responsable(s):
  * - NOURI Imane
  * - TEGHLAOUI Sara
@@ -27,15 +30,17 @@ import androidx.appcompat.widget.Toolbar;
 public class MediaDetailsActivity extends AppCompatActivity {
 
     private int mediaId;
-    private String title, type, genre, status, releaseDate, reminderTime, synopsis;
+    private String title, type, genre, status, releaseDate, reminderTime, synopsis, posterUrl, videoUrl;
     private float rating;
     private boolean favorite;
     private boolean modified = false;
 
+    private ImageView ivPoster;
     private TextView tvTitle, tvMeta, tvSynopsis;
     private RatingBar rbRating;
     private Spinner spStatus;
     private CheckBox cbFav;
+    private Button btnWatchTrailer;
     private String[] statuses;
 
     private final ActivityResultLauncher<Intent> editLauncher = registerForActivityResult(
@@ -52,6 +57,10 @@ public class MediaDetailsActivity extends AppCompatActivity {
                     reminderTime = data.getStringExtra("reminderTime");
                     favorite = data.getBooleanExtra("favorite", favorite);
                     synopsis = data.getStringExtra("synopsis");
+                    String pUrl = data.getStringExtra("posterUrl");
+                    if (pUrl != null) posterUrl = pUrl;
+                    String vUrl = data.getStringExtra("videoUrl");
+                    if (vUrl != null) videoUrl = vUrl;
                     modified = true;
                     bindViews();
                 }
@@ -80,13 +89,19 @@ public class MediaDetailsActivity extends AppCompatActivity {
         reminderTime = in.getStringExtra("reminderTime");
         favorite = in.getBooleanExtra("favorite", false);
         synopsis = in.getStringExtra("synopsis");
+        posterUrl = in.getStringExtra("posterUrl");
+        videoUrl = in.getStringExtra("videoUrl");
+        if (posterUrl == null) posterUrl = "";
+        if (videoUrl == null) videoUrl = "";
 
+        ivPoster = findViewById(R.id.ivDetailPoster);
         tvTitle = findViewById(R.id.tvDetailTitle);
         tvMeta = findViewById(R.id.tvDetailMeta);
         rbRating = findViewById(R.id.rbDetailRating);
         spStatus = findViewById(R.id.spDetailStatus);
         cbFav = findViewById(R.id.cbDetailFavorite);
         tvSynopsis = findViewById(R.id.tvDetailSynopsis);
+        btnWatchTrailer = findViewById(R.id.btnWatchTrailer);
         Button btnOptions = findViewById(R.id.btnDetailOptions);
 
         statuses = new String[]{
@@ -99,6 +114,19 @@ public class MediaDetailsActivity extends AppCompatActivity {
         bindViews();
 
         toolbar.setNavigationOnClickListener(v -> sendResultAndFinish());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                sendResultAndFinish();
+            }
+        });
+
+        btnWatchTrailer.setOnClickListener(v -> {
+            Intent player = new Intent(MediaDetailsActivity.this, VideoPlayerActivity.class);
+            player.putExtra("title", title);
+            player.putExtra("videoUrl", videoUrl);
+            startActivity(player);
+        });
 
         btnOptions.setOnClickListener(v -> {
             PopupMenu popup = new PopupMenu(this, btnOptions);
@@ -118,6 +146,8 @@ public class MediaDetailsActivity extends AppCompatActivity {
                     editIntent.putExtra("reminderTime", reminderTime);
                     editIntent.putExtra("favorite", cbFav.isChecked());
                     editIntent.putExtra("synopsis", synopsis);
+                    editIntent.putExtra("posterUrl", posterUrl);
+                    editIntent.putExtra("videoUrl", videoUrl);
                     editLauncher.launch(editIntent);
                     return true;
                 } else if (item.getItemId() == 2) {
@@ -143,11 +173,14 @@ public class MediaDetailsActivity extends AppCompatActivity {
     }
 
     private void bindViews() {
+        ImageLoader.loadInto(ivPoster, posterUrl, R.drawable.ic_default_poster);
         tvTitle.setText(title);
         tvMeta.setText(type + " • " + genre + " • Sortie : " + releaseDate + " • Rappel : " + reminderTime);
         rbRating.setRating(rating);
         cbFav.setChecked(favorite);
         tvSynopsis.setText(synopsis);
+
+        btnWatchTrailer.setVisibility(videoUrl != null && !videoUrl.trim().isEmpty() ? View.VISIBLE : View.GONE);
 
         for (int i = 0; i < statuses.length; i++) {
             if (statuses[i].equals(status)) {
@@ -171,6 +204,8 @@ public class MediaDetailsActivity extends AppCompatActivity {
         res.putExtra("reminderTime", reminderTime);
         res.putExtra("favorite", cbFav.isChecked());
         res.putExtra("synopsis", synopsis);
+        res.putExtra("posterUrl", posterUrl);
+        res.putExtra("videoUrl", videoUrl);
         setResult(RESULT_OK, res);
         finish();
     }

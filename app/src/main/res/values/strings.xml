@@ -93,4 +93,26 @@ Responsable(s):
     <string name="msg_logout_success">Déconnexion réussie</string>
     <string name="msg_deleted">Élément supprimé</string>
     <string name="msg_saved">Enregistrement effectué</string>
+
+    <string name="title_discover_api">Découvrir (API Films &amp; Séries)</string>
+    <string name="menu_discover_api">Découvrir en ligne (API)</string>
+    <string name="btn_discover_api">Découvrir via API</string>
+    <string name="hint_api_search">Rechercher un film ou une série en ligne...</string>
+    <string name="btn_search">Chercher</string>
+    <string name="btn_add_watchlist">+ Watchlist</string>
+    <string name="btn_added_watchlist">Ajouté ✓</string>
+    <string name="btn_autofill_api">Remplir via API</string>
+    <string name="btn_watch_trailer">Voir la bande-annonce</string>
+    <string name="msg_added_from_api">Ajouté à la base de données</string>
+    <string name="msg_already_in_watchlist">Déjà présent dans votre watchlist</string>
+    <string name="msg_api_error">Impossible de contacter l\'API : %1$s</string>
+    <string name="msg_api_no_results">Aucun résultat trouvé via l\'API</string>
+    <string name="msg_api_autofilled">Informations récupérées depuis l\'API</string>
+    <string name="err_username_exists">Ce nom d\'utilisateur existe déjà</string>
+    <string name="msg_register_success">Compte créé et enregistré dans la base de données</string>
+    <string name="hint_demo_account">Compte démo : admin / 1234</string>
+    <string name="msg_demo_filled">Identifiants démo remplis (admin / 1234)</string>
+    <string name="login_welcome">Bon retour parmi nous</string>
+    <string name="register_welcome">Créez votre espace cinéma</string>
+    <string name="title_trailer">Bande-annonce</string>
 </resources>

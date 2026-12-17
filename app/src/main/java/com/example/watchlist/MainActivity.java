@@ -10,6 +10,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Spinner;
@@ -28,7 +29,7 @@ import java.util.List;
 /*
  * Projet        : Watchlist - Application mobile de gestion des films et séries
  * Fichier       : MainActivity.java
- * Description   : Liste principale, filtrage, recherche, menu d'options et cycle de vie
+ * Description   : Liste principale persistée en SQLite, filtrage, recherche et accès API
  * Responsable(s):
  * - NASSIF Asmaa
  * - NOURI Imane
@@ -39,11 +40,11 @@ public class MainActivity extends AppCompatActivity {
     private final List<Media> allMedia = new ArrayList<>();
     private final List<Media> displayedMedia = new ArrayList<>();
     private MediaAdapter adapter;
+    private DatabaseHelper dbHelper;
     private EditText etSearch;
     private Spinner spFilterType, spFilterStatus;
     private TextView tvEmptyList;
     private String currentUsername = "Utilisateur";
-    private int nextId = 5;
 
     private final ActivityResultLauncher<Intent> formLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -61,26 +62,19 @@ public class MainActivity extends AppCompatActivity {
                     String reminder = data.getStringExtra("reminderTime");
                     boolean fav = data.getBooleanExtra("favorite", false);
                     String synopsis = data.getStringExtra("synopsis");
+                    String posterUrl = data.getStringExtra("posterUrl");
+                    String videoUrl = data.getStringExtra("videoUrl");
 
                     if ("EDIT".equals(mode)) {
-                        for (Media m : allMedia) {
-                            if (m.getId() == id) {
-                                m.setTitle(title);
-                                m.setType(type);
-                                m.setGenre(genre);
-                                m.setStatus(status);
-                                m.setRating(rating);
-                                m.setReleaseDate(date);
-                                m.setReminderTime(reminder);
-                                m.setFavorite(fav);
-                                m.setSynopsis(synopsis);
-                                break;
-                            }
-                        }
+                        Media updated = new Media(id, title, type, genre, status,
+                                rating, date, reminder, fav, synopsis, posterUrl, videoUrl);
+                        dbHelper.updateMedia(updated);
                     } else {
-                        allMedia.add(new Media(nextId++, title, type, genre, status,
-                                rating, date, reminder, fav, synopsis));
+                        Media created = new Media(0, title, type, genre, status,
+                                rating, date, reminder, fav, synopsis, posterUrl, videoUrl);
+                        dbHelper.insertMedia(created);
                     }
+                    loadMediaFromDatabase();
                     applyFilters();
                 }
             }
@@ -95,42 +89,48 @@ public class MainActivity extends AppCompatActivity {
                     boolean deleted = data.getBooleanExtra("deleted", false);
 
                     if (deleted) {
-                        for (int i = 0; i < allMedia.size(); i++) {
-                            if (allMedia.get(i).getId() == id) {
-                                allMedia.remove(i);
-                                break;
-                            }
-                        }
+                        dbHelper.deleteMedia(id);
                     } else {
-                        String newStatus = data.getStringExtra("status");
-                        boolean newFav = data.getBooleanExtra("favorite", false);
-                        for (Media m : allMedia) {
-                            if (m.getId() == id) {
-                                if (data.getBooleanExtra("modified", false)) {
-                                    String t = data.getStringExtra("title");
-                                    String ty = data.getStringExtra("type");
-                                    String g = data.getStringExtra("genre");
-                                    float r = data.getFloatExtra("rating", m.getRating());
-                                    String d = data.getStringExtra("releaseDate");
-                                    String rem = data.getStringExtra("reminderTime");
-                                    String syn = data.getStringExtra("synopsis");
+                        Media existing = dbHelper.getMediaById(id);
+                        if (existing != null) {
+                            if (data.getBooleanExtra("modified", false)) {
+                                String t = data.getStringExtra("title");
+                                String ty = data.getStringExtra("type");
+                                String g = data.getStringExtra("genre");
+                                float r = data.getFloatExtra("rating", existing.getRating());
+                                String d = data.getStringExtra("releaseDate");
+                                String rem = data.getStringExtra("reminderTime");
+                                String syn = data.getStringExtra("synopsis");
+                                String pUrl = data.getStringExtra("posterUrl");
+                                String vUrl = data.getStringExtra("videoUrl");
 
-                                    if (t != null) m.setTitle(t);
-                                    if (ty != null) m.setType(ty);
-                                    if (g != null) m.setGenre(g);
-                                    m.setRating(r);
-                                    if (d != null) m.setReleaseDate(d);
-                                    if (rem != null) m.setReminderTime(rem);
-                                    if (syn != null) m.setSynopsis(syn);
-                                }
-                                if (newStatus != null) m.setStatus(newStatus);
-                                m.setFavorite(newFav);
-                                break;
+                                if (t != null) existing.setTitle(t);
+                                if (ty != null) existing.setType(ty);
+                                if (g != null) existing.setGenre(g);
+                                existing.setRating(r);
+                                if (d != null) existing.setReleaseDate(d);
+                                if (rem != null) existing.setReminderTime(rem);
+                                if (syn != null) existing.setSynopsis(syn);
+                                if (pUrl != null) existing.setPosterUrl(pUrl);
+                                if (vUrl != null) existing.setVideoUrl(vUrl);
                             }
+                            String newStatus = data.getStringExtra("status");
+                            if (newStatus != null) existing.setStatus(newStatus);
+                            existing.setFavorite(data.getBooleanExtra("favorite", existing.isFavorite()));
+                            dbHelper.updateMedia(existing);
                         }
                     }
+                    loadMediaFromDatabase();
                     applyFilters();
                 }
+            }
+    );
+
+    private final ActivityResultLauncher<Intent> discoverLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                loadMediaFromDatabase();
+                applyFilters();
             }
     );
 
@@ -142,6 +142,8 @@ public class MainActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbarMain);
         setSupportActionBar(toolbar);
 
+        dbHelper = new DatabaseHelper(this);
+
         String userExtra = getIntent().getStringExtra("username");
         if (userExtra != null && !userExtra.isEmpty()) {
             currentUsername = userExtra;
@@ -150,11 +152,12 @@ public class MainActivity extends AppCompatActivity {
         etSearch = findViewById(R.id.etSearch);
         spFilterType = findViewById(R.id.spFilterType);
         spFilterStatus = findViewById(R.id.spFilterStatus);
+        Button btnDiscoverApi = findViewById(R.id.btnDiscoverApi);
         ListView lvMedia = findViewById(R.id.lvMedia);
         tvEmptyList = findViewById(R.id.tvEmptyList);
         FloatingActionButton fabAdd = findViewById(R.id.fabAddMedia);
 
-        seedMockData();
+        loadMediaFromDatabase();
         displayedMedia.addAll(allMedia);
         adapter = new MediaAdapter(this, displayedMedia);
         lvMedia.setAdapter(adapter);
@@ -182,30 +185,23 @@ public class MainActivity extends AppCompatActivity {
             intent.putExtra("reminderTime", selected.getReminderTime());
             intent.putExtra("favorite", selected.isFavorite());
             intent.putExtra("synopsis", selected.getSynopsis());
+            intent.putExtra("posterUrl", selected.getPosterUrl());
+            intent.putExtra("videoUrl", selected.getVideoUrl());
             detailsLauncher.launch(intent);
         });
 
+        btnDiscoverApi.setOnClickListener(v -> openDiscoverApi());
         fabAdd.setOnClickListener(v -> openAddMedia());
     }
 
-    private void seedMockData() {
-        allMedia.add(new Media(1, "Inception", getString(R.string.type_movie), "Sci-Fi",
-                getString(R.string.status_completed), 5.0f, "2010-07-16", "21:00",
-                true, "Un voleur qui s'infiltre dans les rêves pour implanter une idée."));
-        allMedia.add(new Media(2, "Breaking Bad", getString(R.string.type_series), "Drame",
-                getString(R.string.status_watching), 4.5f, "2008-01-20", "22:30",
-                true, "Un professeur de chimie devient fabricant de méthamphétamine."));
-        allMedia.add(new Media(3, "The Witcher", getString(R.string.type_series), "Fantastique",
-                getString(R.string.status_to_watch), 4.0f, "2019-12-20", "20:00",
-                false, "Geralt de Riv, un chasseur de monstres solitaire sur un continent hostile."));
-        allMedia.add(new Media(4, "Interstellar", getString(R.string.type_movie), "Sci-Fi",
-                getString(R.string.status_completed), 5.0f, "2014-11-05", "21:15",
-                true, "Une équipe d'explorateurs voyage à travers un trou de ver dans l'espace."));
+    private void loadMediaFromDatabase() {
+        allMedia.clear();
+        allMedia.addAll(dbHelper.getAllMedia());
     }
 
     private void setupSpinners() {
-        String[] types = {"Tous", getString(R.string.type_movie), getString(R.string.type_series)};
-        String[] statuses = {"Tous", getString(R.string.status_to_watch),
+        String[] types = {getString(R.string.filter_all), getString(R.string.type_movie), getString(R.string.type_series)};
+        String[] statuses = {getString(R.string.filter_all), getString(R.string.status_to_watch),
                 getString(R.string.status_watching), getString(R.string.status_completed)};
 
         spFilterType.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, types));
@@ -226,12 +222,13 @@ public class MainActivity extends AppCompatActivity {
         String query = etSearch.getText().toString().trim().toLowerCase();
         String selectedType = (String) spFilterType.getSelectedItem();
         String selectedStatus = (String) spFilterStatus.getSelectedItem();
+        String allLabel = getString(R.string.filter_all);
 
         displayedMedia.clear();
         for (Media m : allMedia) {
             boolean matchTitle = m.getTitle().toLowerCase().contains(query);
-            boolean matchType = "Tous".equals(selectedType) || m.getType().equals(selectedType);
-            boolean matchStatus = "Tous".equals(selectedStatus) || m.getStatus().equals(selectedStatus);
+            boolean matchType = allLabel.equals(selectedType) || m.getType().equals(selectedType);
+            boolean matchStatus = allLabel.equals(selectedStatus) || m.getStatus().equals(selectedStatus);
             if (matchTitle && matchType && matchStatus) {
                 displayedMedia.add(m);
             }
@@ -246,6 +243,11 @@ public class MainActivity extends AppCompatActivity {
         formLauncher.launch(intent);
     }
 
+    private void openDiscoverApi() {
+        Intent intent = new Intent(MainActivity.this, DiscoverApiActivity.class);
+        discoverLauncher.launch(intent);
+    }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
@@ -255,7 +257,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.menu_add) {
+        if (id == R.id.menu_discover_api) {
+            openDiscoverApi();
+            return true;
+        } else if (id == R.id.menu_add) {
             openAddMedia();
             return true;
         } else if (id == R.id.menu_stats) {

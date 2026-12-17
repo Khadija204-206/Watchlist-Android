@@ -13,6 +13,7 @@ import android.widget.RadioGroup;
 import android.widget.RatingBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -22,7 +23,7 @@ import java.util.Locale;
 /*
 - Projet        : Watchlist - Application mobile de gestion des films et séries
 - Fichier       : AddEditMediaActivity.java
-- Description   : Formulaire d'ajout ou d'édition avec DatePickerDialog et TimePickerDialog
+- Description   : Formulaire d'ajout ou d'édition avec auto-remplissage API, DatePickerDialog et TimePickerDialog
 - Responsable(s):
 - - NASSIF Asmaa
 - - TEGHLAOUI Sara
@@ -31,6 +32,8 @@ public class AddEditMediaActivity extends AppCompatActivity {
 
     private String mode = "ADD";
     private int mediaId = -1;
+    private String posterUrl = "";
+    private String videoUrl = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +48,7 @@ public class AddEditMediaActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         EditText etTitle = findViewById(R.id.etFormTitle);
+        Button btnAutofillApi = findViewById(R.id.btnAutofillApi);
         RadioGroup rgType = findViewById(R.id.rgType);
         RadioButton rbMovie = findViewById(R.id.rbMovie);
         RadioButton rbSeries = findViewById(R.id.rbSeries);
@@ -66,6 +70,8 @@ public class AddEditMediaActivity extends AppCompatActivity {
 
         spGenre.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, genres));
         spStatus.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, statuses));
+
+        MovieApiService apiService = new MovieApiService(this);
 
         Intent incoming = getIntent();
         if (incoming.getStringExtra("mode") != null) {
@@ -96,9 +102,55 @@ public class AddEditMediaActivity extends AppCompatActivity {
 
             cbFav.setChecked(incoming.getBooleanExtra("favorite", false));
             etSynopsis.setText(incoming.getStringExtra("synopsis"));
+
+            String pUrl = incoming.getStringExtra("posterUrl");
+            if (pUrl != null) posterUrl = pUrl;
+            String vUrl = incoming.getStringExtra("videoUrl");
+            if (vUrl != null) videoUrl = vUrl;
         } else {
             setTitle(getString(R.string.title_add_media));
         }
+
+        btnAutofillApi.setOnClickListener(v -> {
+            String query = etTitle.getText().toString().trim();
+            if (query.isEmpty()) {
+                Toast.makeText(this, R.string.err_title_required, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            boolean isSeries = rgType.getCheckedRadioButtonId() == R.id.rbSeries;
+            btnAutofillApi.setEnabled(false);
+            apiService.lookupBestMatch(query, isSeries, new MovieApiService.SingleMatchCallback() {
+                @Override
+                public void onFound(Media match) {
+                    btnAutofillApi.setEnabled(true);
+                    etTitle.setText(match.getTitle());
+                    setSpinnerValue(spGenre, genres, match.getGenre());
+                    rbRating.setRating(match.getRating());
+                    if (match.getReleaseDate() != null && !match.getReleaseDate().isEmpty()) {
+                        tvDate.setText(match.getReleaseDate());
+                    }
+                    if (match.getSynopsis() != null && !match.getSynopsis().isEmpty()) {
+                        etSynopsis.setText(match.getSynopsis());
+                    }
+                    posterUrl = match.getPosterUrl();
+                    videoUrl = match.getVideoUrl();
+                    Toast.makeText(AddEditMediaActivity.this, R.string.msg_api_autofilled, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onNotFound() {
+                    btnAutofillApi.setEnabled(true);
+                    Toast.makeText(AddEditMediaActivity.this, R.string.msg_api_no_results, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onError(String message) {
+                    btnAutofillApi.setEnabled(true);
+                    Toast.makeText(AddEditMediaActivity.this,
+                            getString(R.string.msg_api_error, message), Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
 
         btnPickDate.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
@@ -142,6 +194,8 @@ public class AddEditMediaActivity extends AppCompatActivity {
             result.putExtra("reminderTime", tvTime.getText().toString());
             result.putExtra("favorite", cbFav.isChecked());
             result.putExtra("synopsis", etSynopsis.getText().toString().trim());
+            result.putExtra("posterUrl", posterUrl);
+            result.putExtra("videoUrl", videoUrl);
             setResult(RESULT_OK, result);
             finish();
         });
