@@ -19,7 +19,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "watchlist.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     private static final String TABLE_MEDIA = "media";
     private static final String COL_ID = "id";
@@ -78,6 +78,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             createUsersTable(db);
             seedDefaultUsers(db);
         }
+        if (oldVersion < 3) {
+            // Supprime les vidéos de test (faux trailers) des anciennes installations
+            db.execSQL("UPDATE " + TABLE_MEDIA + " SET " + COL_VIDEO_URL + " = '' WHERE "
+                    + COL_VIDEO_URL + " LIKE '%test-videos.co.uk%' OR "
+                    + COL_VIDEO_URL + " LIKE '%flutter.github.io%'");
+        }
     }
 
     private void createUsersTable(SQLiteDatabase db) {
@@ -124,7 +130,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 true,
                 "Un voleur qui s'infiltre dans les rêves pour implanter une idée.",
                 "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
-                "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4"
+                ""
         ));
 
         insertWithDb(db, new Media(
@@ -139,7 +145,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 true,
                 "Un professeur de chimie devient fabricant de méthamphétamine.",
                 "https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg",
-                "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4"
+                ""
         ));
 
         insertWithDb(db, new Media(
@@ -154,7 +160,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 false,
                 "Geralt de Riv, un chasseur de monstres solitaire sur un continent hostile.",
                 "https://static.tvmaze.com/uploads/images/medium_portrait/594/1486674.jpg",
-                "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4"
+                ""
         ));
 
         insertWithDb(db, new Media(
@@ -169,7 +175,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 true,
                 "Une équipe d'explorateurs voyage à travers un trou de ver dans l'espace.",
                 "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-                "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4"
+                ""
         ));
     }
 
